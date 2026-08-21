@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>لوحة التحكم — مؤشر تميز الفصول</title>
+<link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+
+<!-- ===================== شاشة الدخول ===================== -->
+<div class="login-shell" id="loginShell">
+  <div class="login-card">
+    <div class="brand-mark" style="width:52px;height:52px;font-size:24px;">⭐</div>
+    <h2>لوحة تحكم مؤشر تميز الفصول</h2>
+    <p>الدخول مخصص لإدارة المدرسة فقط</p>
+    <div id="loginMsg"></div>
+    <div class="field">
+      <label>البريد الإلكتروني / اسم الدخول</label>
+      <input type="email" id="loginEmail" placeholder="مثال: norah@tamayuz.school">
+    </div>
+    <div class="field">
+      <label>كلمة المرور</label>
+      <input type="password" id="loginPass" placeholder="••••••••">
+    </div>
+    <button class="btn block" id="loginBtn">تسجيل الدخول</button>
+  </div>
+</div>
+
+<!-- ===================== لوحة التحكم ===================== -->
+<div class="admin-shell" id="adminShell" style="display:none;">
+  <div class="sidebar no-print">
+    <div class="brand">
+      <div class="brand-mark">⭐</div>
+      <div class="brand-text">
+        <div class="t1" style="font-size:15px;">مؤشر تميز الفصول</div>
+        <div class="t2">لوحة التحكم</div>
+      </div>
+    </div>
+    <button class="nav-item active" data-tab="overview">📊 نظرة عامة</button>
+    <button class="nav-item" data-tab="evaluate">⭐ التقييم الأسبوعي</button>
+    <button class="nav-item" data-tab="history">🗓️ السجل الأسبوعي</button>
+    <button class="nav-item" data-tab="classes">🏫 إدارة الفصول</button>
+    <button class="nav-item" data-tab="criteria">📋 إدارة المؤشرات</button>
+    <button class="nav-item" data-tab="reports">🖨️ التقارير</button>
+    <div class="sidebar-foot">
+      <a href="index.html" class="nav-item" style="text-decoration:none;">👁️ شاشة العرض العامة</a>
+      <button class="nav-item" id="logoutBtn">🚪 تسجيل الخروج</button>
+    </div>
+  </div>
+
+  <div class="main">
+
+    <!-- نظرة عامة -->
+    <div class="tab-panel active" id="tab-overview">
+      <h2>نظرة عامة</h2>
+      <p class="subtitle">ملخص أداء الفصول للأسبوع المحدد</p>
+      <div class="controls no-print">
+        <label>الأسبوع:</label>
+        <select id="ovWeekSelect"></select>
+      </div>
+      <div class="stat-row" id="ovStats"></div>
+      <div id="ovTopBanner"></div>
+      <div class="section-card">
+        <div class="section-title">إدارة المدرسة</div>
+        <div style="display:flex;gap:28px;flex-wrap:wrap;">
+          <div>
+            <div style="font-size:12.5px;color:var(--ink-soft);font-weight:700;">مديرة المدرسة</div>
+            <div style="font-family:'Cairo';font-weight:800;color:var(--primary);font-size:16px;">الأستاذة نورة العتيبي</div>
+          </div>
+          <div>
+            <div style="font-size:12.5px;color:var(--ink-soft);font-weight:700;">وكيلة المدرسة</div>
+            <div style="font-family:'Cairo';font-weight:800;color:var(--primary);font-size:16px;">الأستاذة بنان عسيري</div>
+          </div>
+        </div>
+      </div>
+      <div class="grid" id="ovGrid"></div>
+    </div>
+
+    <!-- التقييم الأسبوعي -->
+    <div class="tab-panel" id="tab-evaluate">
+      <h2>التقييم الأسبوعي</h2>
+      <p class="subtitle">اختاري الأسبوع ثم الفصل، وسجّلي التقييم بنقرة على النجوم — يُحفظ تلقائيًا فور الاختيار</p>
+      <div class="controls no-print">
+        <label>الأسبوع (يوم الخميس):</label>
+        <select id="evWeekSelect"></select>
+        <button class="btn ghost sm" id="newWeekBtn">+ أسبوع جديد</button>
+      </div>
+
+      <div style="display:flex;gap:20px;flex-wrap:wrap;align-items:flex-start;">
+        <div class="section-card" style="flex:0 0 260px;">
+          <div class="section-title">الفصول</div>
+          <div id="evClassList"></div>
+        </div>
+        <div class="section-card" style="flex:1;min-width:280px;" id="evPanel">
+          <div class="empty" style="box-shadow:none;border:none;">اختاري فصلًا من القائمة لبدء التقييم</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- السجل الأسبوعي -->
+    <div class="tab-panel" id="tab-history">
+      <h2>السجل الأسبوعي</h2>
+      <p class="subtitle">استعراض تقييمات أي أسبوع سابق، أو تتبع تطور فصل معيّن عبر الأسابيع</p>
+
+      <div class="section-card">
+        <div class="section-title">تقييمات أسبوع محدد</div>
+        <div class="controls no-print">
+          <label>الأسبوع:</label>
+          <select id="histWeekSelect"></select>
+        </div>
+        <div style="overflow-x:auto;">
+          <table id="histTable"></table>
+        </div>
+      </div>
+
+      <div class="section-card">
+        <div class="section-title">تطور فصل عبر الأسابيع</div>
+        <div class="controls no-print">
+          <label>الفصل:</label>
+          <select id="histClassSelect"></select>
+        </div>
+        <div id="histTrend"></div>
+      </div>
+    </div>
+
+    <!-- إدارة الفصول -->
+    <div class="tab-panel" id="tab-classes">
+      <h2>إدارة الفصول</h2>
+      <p class="subtitle">إضافة، تعديل، أو حذف فصول دراسية</p>
+      <div class="section-card">
+        <div class="section-title">إضافة فصل جديد</div>
+        <div class="controls">
+          <input type="text" id="newClassName" placeholder="اسم الفصل، مثال: أول متوسط 6">
+          <input type="text" id="newClassGrade" placeholder="المرحلة، مثال: أول متوسط">
+          <button class="btn" id="addClassBtn">إضافة</button>
+        </div>
+      </div>
+      <div class="section-card">
+        <div class="section-title">قائمة الفصول (<span id="classCount">0</span>)</div>
+        <input type="text" id="classSearch" placeholder="🔍 بحث عن فصل..." style="width:100%;margin-bottom:12px;">
+        <div id="classList"></div>
+      </div>
+    </div>
+
+    <!-- إدارة المؤشرات -->
+    <div class="tab-panel" id="tab-criteria">
+      <h2>إدارة المؤشرات</h2>
+      <p class="subtitle">مؤشرات التقييم الأسبوعي المستخدمة لكل الفصول</p>
+      <div class="section-card">
+        <div class="section-title">إضافة مؤشر جديد</div>
+        <div class="controls">
+          <input type="text" id="newCritName" placeholder="اسم المؤشر">
+          <button class="btn" id="addCritBtn">إضافة</button>
+        </div>
+      </div>
+      <div class="section-card">
+        <div class="section-title">المؤشرات الحالية</div>
+        <div id="critList"></div>
+      </div>
+    </div>
+
+    <!-- التقارير -->
+    <div class="tab-panel" id="tab-reports">
+      <h2>التقارير</h2>
+      <p class="subtitle">تقرير أسبوعي جاهز للطباعة أو التصدير كـ PDF</p>
+      <div class="controls no-print">
+        <label>الأسبوع:</label>
+        <select id="repWeekSelect"></select>
+        <button class="btn sm" id="printBtn">🖨️ طباعة / تصدير PDF</button>
+      </div>
+      <div id="reportArea" class="section-card"></div>
+    </div>
+
+  </div>
+</div>
+
+<div class="modal-overlay" id="confirmModal" style="display:none;">
+  <div class="modal">
+    <h3 id="confirmTitle">تأكيد الحذف</h3>
+    <p id="confirmText">هل أنتِ متأكدة؟ لا يمكن التراجع عن هذا الإجراء.</p>
+    <div class="row">
+      <button class="btn ghost sm" id="confirmCancel">إلغاء</button>
+      <button class="btn danger sm" id="confirmOk">حذف</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script type="module">
+import {
+  supabase, fetchAllClasses, fetchAllCriteria, fetchClasses, fetchCriteria,
+  fetchWeeks, fetchEvaluationsForWeek, fetchEvaluationsForClass,
+  computeStandings, starIconsHTML, formatArabicDate, currentThursday, toDateStr,
+  addClass, updateClass, deleteClass, addCriteria, updateCriteria, deleteCriteria,
+  upsertEvaluation, levelFromAverage
+} from "./assets/app.js";
+
+// ---------- عناصر عامة ----------
+const loginShell = document.getElementById("loginShell");
+const adminShell = document.getElementById("adminShell");
+const toastEl = document.getElementById("toast");
+
+function toast(msg) {
+  toastEl.textContent = msg;
+  toastEl.classList.add("show");
+  setTimeout(() => toastEl.classList.remove("show"), 2200);
+}
+
+function confirmAction(title, text, onOk) {
+  const modal = document.getElementById("confirmModal");
+  document.getElementById("confirmTitle").textContent = title;
+  document.getElementById("confirmText").textContent = text;
+  modal.style.display = "flex";
+  const okBtn = document.getElementById("confirmOk");
+  const cancelBtn = document.getElementById("confirmCancel");
+  const cleanup = () => { modal.style.display = "none"; okBtn.onclick = null; cancelBtn.onclick = null; };
+  okBtn.onclick = () => { cleanup(); onOk(); };
+  cancelBtn.onclick = cleanup;
+}
+
+// ---------- تسجيل الدخول ----------
+document.getElementById("loginBtn").addEventListener("click", async () => {
+  const email = document.getElementById("loginEmail").value.trim();
+  const password = document.getElementById("loginPass").value;
+  const msg = document.getElementById("loginMsg");
+  msg.innerHTML = "";
+  if (!email || !password) {
+    msg.innerHTML = `<div class="err-msg">الرجاء إدخال البريد الإلكتروني وكلمة المرور</div>`;
+    return;
+  }
+  const { error } = await supabase.auth.signInWithPassword({ email, password });
+  if (error) {
+    msg.innerHTML = `<div class="err-msg">تعذّر تسجيل الدخول: بيانات غير صحيحة</div>`;
+    return;
+  }
+});
+
+document.getElementById("logoutBtn").addEventListener("click", async () => {
+  await supabase.auth.signOut();
+});
+
+supabase.auth.onAuthStateChange((_event, session) => {
+  if (session) {
+    loginShell.style.display = "none";
+    adminShell.style.display = "flex";
+    bootAdmin();
+  } else {
+    loginShell.style.display = "flex";
+    adminShell.style.display = "none";
+  }
+});
+
+// ---------- التنقل بين التبويبات ----------
+document.querySelectorAll(".nav-item[data-tab]").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".nav-item[data-tab]").forEach((b) => b.classList.remove("active"));
+    btn.classList.add("active");
+    document.querySelectorAll(".tab-panel").forEach((p) => p.classList.remove("active"));
+    document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
+  });
+});
+
+// ---------- حالة عامة ----------
+let classes = [], criteria = [], weeks = [];
+let selectedEvalClassId = null;
+
+async function refreshCore() {
+  [classes, criteria, weeks] = await Promise.all([fetchAllClasses(), fetchAllCriteria(), fetchWeeks()]);
+  if (weeks.length === 0) weeks = [currentThursday()];
+}
+
+function fillWeekSelect(sel, weeks, includeNewOption) {
+  sel.innerHTML = "";
+  weeks.forEach((w) => {
+    const opt = document.createElement("option");
+    opt.value = w;
+    opt.textContent = formatArabicDate(w);
+    sel.appendChild(opt);
+  });
+}
+
+let booted = false;
+async function bootAdmin() {
+  await refreshCore();
+  fillWeekSelect(document.getElementById("ovWeekSelect"), weeks);
+  fillWeekSelect(document.getElementById("evWeekSelect"), weeks);
+  fillWeekSelect(document.getElementById("histWeekSelect"), weeks);
+  fillWeekSelect(document.getElementById("repWeekSelect"), weeks);
+
+  document.getElementById("ovWeekSelect").addEventListener("change", (e) => renderOverview(e.target.value));
+  document.getElementById("evWeekSelect").addEventListener("change", (e) => renderEvaluateClassList(e.target.value));
+  document.getElementById("histWeekSelect").addEventListener("change", (e) => renderHistoryWeek(e.target.value));
+  document.getElementById("repWeekSelect").addEventListener("change", (e) => renderReport(e.target.value));
+
+  renderOverview(weeks[0]);
+  renderEvaluateClassList(weeks[0]);
+  renderHistoryWeek(weeks[0]);
+  renderClassSelectForHistory();
+  renderReport(weeks[0]);
+  renderClassesTab();
+  renderCriteriaTab();
+
+  if (!booted) {
+    document.getElementById("newWeekBtn").addEventListener("click", onAddNewWeek);
+    document.getElementById("addClassBtn").addEventListener("click", onAddClass);
+    document.getElementById("addCritBtn").addEventListener("click", onAddCriteria);
+    document.getElementById("classSearch").addEventListener("input", renderClassesTab);
+    document.getElementById("printBtn").addEventListener("click", () => window.print());
+    document.getElementById("histClassSelect").addEventListener("change", (e) => renderClassTrend(e.target.value));
+    booted = true;
+  }
+}
+
+// ============================================================
+// نظرة عامة
+// ============================================================
+async function renderOverview(weekDate) {
+  const evaluations = await fetchEvaluationsForWeek(weekDate);
+  const activeClasses = classes.filter((c) => c.active);
+  const activeCriteria = criteria.filter((c) => c.active);
+  const standings = computeStandings(activeClasses, activeCriteria, evaluations);
+  const anyData = evaluations.length > 0;
+
+  const schoolAvgPct = anyData ? Math.round(standings.reduce((s, r) => s + r.percentage, 0) / standings.length) : 0;
+  const excellentCount = standings.filter((r) => r.level.label === "متميز").length;
+  document.getElementById("ovStats").innerHTML = `
+    <div class="stat-card"><div class="label">عدد الفصول</div><div class="value">${activeClasses.length}</div></div>
+    <div class="stat-card"><div class="label">متوسط المدرسة</div><div class="value">${anyData ? schoolAvgPct + "%" : "—"}</div></div>
+    <div class="stat-card"><div class="label">الفصول المتميزة</div><div class="value">${excellentCount}</div></div>
+    <div class="stat-card"><div class="label">مؤشرات التقييم</div><div class="value">${activeCriteria.length}</div></div>
+  `;
+
+  const banner = document.getElementById("ovTopBanner");
+  if (anyData) {
+    const top = standings[0];
+    banner.innerHTML = `
+      <div class="top-banner">
+        <div style="display:flex;align-items:center;gap:16px;">
+          <div class="medal">🏆</div>
+          <div>
+            <div class="tb-name">الفصل الأعلى تقييمًا: ${top.class.name}</div>
+            <div class="tb-sub">${top.total} نقطة من ${top.maxPerClass} — ${top.percentage}%</div>
+          </div>
+        </div>
+      </div>`;
+  } else {
+    banner.innerHTML = "";
+  }
+
+  const grid = document.getElementById("ovGrid");
+  grid.innerHTML = "";
+  standings.forEach((r) => {
+    const rankCls = r.rank === 1 ? "rank-1" : r.rank === 2 ? "rank-2" : r.rank === 3 ? "rank-3" : "";
+    const card = document.createElement("div");
+    card.className = `card ${rankCls}`;
+    card.innerHTML = `
+      <div class="card-head">
+        <div class="card-name">${r.class.name}</div>
+        <div class="rank-badge">#${r.rank}</div>
+      </div>
+      <div class="card-foot" style="border-top:none;padding-top:0;margin-top:6px;">
+        <div class="total-pill">${r.total} / ${r.maxPerClass}</div>
+        <div class="level-badge ${r.level.cls}">${r.answered > 0 ? r.level.label : "لم يُقيَّم"}</div>
+      </div>
+    `;
+    grid.appendChild(card);
+  });
+}
+
+// ============================================================
+// التقييم الأسبوعي
+// ============================================================
+async function onAddNewWeek() {
+  const suggestion = currentThursday(new Date(Date.now() + 6 * 86400000 * 1)); // اقتراح الخميس القادم تقريبًا
+  const input = prompt("أدخلي تاريخ الأسبوع الجديد (خميس) بصيغة YYYY-MM-DD:", suggestion);
+  if (!input) return;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(input)) {
+    toast("صيغة التاريخ غير صحيحة");
+    return;
+  }
+  if (!weeks.includes(input)) {
+    weeks.unshift(input);
+    weeks.sort((a, b) => new Date(b) - new Date(a));
+  }
+  fillWeekSelect(document.getElementById("ovWeekSelect"), weeks);
+  fillWeekSelect(document.getElementById("evWeekSelect"), weeks);
+  fillWeekSelect(document.getElementById("histWeekSelect"), weeks);
+  fillWeekSelect(document.getElementById("repWeekSelect"), weeks);
+  document.getElementById("evWeekSelect").value = input;
+  renderEvaluateClassList(input);
+  toast("تمت إضافة الأسبوع — ابدئي التقييم");
+}
+
+async function renderEvaluateClassList(weekDate) {
+  const list = document.getElementById("evClassList");
+  list.innerHTML = `<div class="empty" style="box-shadow:none;border:none;padding:20px;">جاري التحميل...</div>`;
+  const evaluations = await fetchEvaluationsForWeek(weekDate);
+  const activeClasses = classes.filter((c) => c.active);
+  const activeCriteria = criteria.filter((c) => c.active);
+
+  list.innerHTML = "";
+  activeClasses.forEach((cls) => {
+    const evs = evaluations.filter((e) => e.class_id === cls.id);
+    const done = activeCriteria.length > 0 && evs.length === activeCriteria.length;
+    const row = document.createElement("div");
+    row.className = "list-row";
+    row.style.cursor = "pointer";
+    row.innerHTML = `
+      <span>${done ? "✅" : "⬜"} ${cls.name}</span>
+    `;
+    row.addEventListener("click", () => {
+      selectedEvalClassId = cls.id;
+      renderEvalPanel(cls, weekDate);
+    });
+    list.appendChild(row);
+  });
+
+  if (selectedEvalClassId) {
+    const cls = activeClasses.find((c) => c.id === selectedEvalClassId);
+    if (cls) renderEvalPanel(cls, weekDate);
+  }
+}
+
+async function renderEvalPanel(cls, weekDate) {
+  const panel = document.getElementById("evPanel");
+  const activeCriteria = criteria.filter((c) => c.active);
+  const evaluations = await fetchEvaluationsForWeek(weekDate);
+  const evs = evaluations.filter((e) => e.class_id === cls.id);
+
+  panel.innerHTML = `
+    <div class="section-title">${cls.name} — ${formatArabicDate(weekDate)}</div>
+  `;
+  activeCriteria.forEach((c) => {
+    const existing = evs.find((e) => e.criteria_id === c.id);
+    const currentStars = existing ? existing.stars : 0;
+    const row = document.createElement("div");
+    row.style.cssText = "display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--border);";
+    row.innerHTML = `
+      <span style="font-weight:700;font-size:14px;">${c.name}</span>
+      <span class="star-picker" data-crit="${c.id}"></span>
+    `;
+    panel.appendChild(row);
+    const picker = row.querySelector(".star-picker");
+    renderStarPicker(picker, currentStars, async (val) => {
+      try {
+        await upsertEvaluation(cls.id, c.id, weekDate, val);
+        toast("تم الحفظ ✓");
+        renderEvaluateClassList(weekDate);
+      } catch (e) {
+        toast("تعذّر الحفظ: " + (e.message || e));
+      }
+    });
+  });
+}
+
+function renderStarPicker(container, value, onChange) {
+  container.innerHTML = "";
+  for (let i = 1; i <= 5; i++) {
+    const s = document.createElement("span");
+    s.textContent = "★";
+    s.className = i <= value ? "on" : "";
+    s.addEventListener("click", () => {
+      onChange(i);
+      [...container.children].forEach((el, idx) => {
+        el.className = idx + 1 <= i ? "on" : "";
+      });
+    });
+    container.appendChild(s);
+  }
+}
+
+// ============================================================
+// السجل الأسبوعي
+// ============================================================
+async function renderHistoryWeek(weekDate) {
+  const table = document.getElementById("histTable");
+  const activeClasses = classes.filter((c) => c.active);
+  const activeCriteria = criteria.filter((c) => c.active);
+  const evaluations = await fetchEvaluationsForWeek(weekDate);
+  const standings = computeStandings(activeClasses, activeCriteria, evaluations);
+
+  let head = `<tr><th>الفصل</th>`;
+  activeCriteria.forEach((c) => (head += `<th>${c.name}</th>`));
+  head += `<th>المجموع</th><th>الترتيب</th><th>المستوى</th></tr>`;
+
+  let body = "";
+  standings.forEach((r) => {
+    body += `<tr><td class="name-cell">${r.class.name}</td>`;
+    activeCriteria.forEach((c) => {
+      body += `<td>${starIconsHTML(r.byCriteria[c.id] || 0)}</td>`;
+    });
+    body += `<td><b>${r.total}</b></td><td>#${r.rank}</td><td><span class="level-badge ${r.level.cls}">${r.answered > 0 ? r.level.label : "—"}</span></td></tr>`;
+  });
+
+  table.innerHTML = `<thead>${head}</thead><tbody>${body}</tbody>`;
+}
+
+function renderClassSelectForHistory() {
+  const sel = document.getElementById("histClassSelect");
+  sel.innerHTML = "";
+  classes.filter((c) => c.active).forEach((c) => {
+    const opt = document.createElement("option");
+    opt.value = c.id;
+    opt.textContent = c.name;
+    sel.appendChild(opt);
+  });
+  if (classes.length) renderClassTrend(sel.value);
+}
+
+async function renderClassTrend(classId) {
+  const wrap = document.getElementById("histTrend");
+  if (!classId) { wrap.innerHTML = ""; return; }
+  const activeCriteria = criteria.filter((c) => c.active);
+  const maxTotal = activeCriteria.length * 5;
+  const evs = await fetchEvaluationsForClass(classId);
+  const byWeek = {};
+  evs.forEach((e) => {
+    byWeek[e.week_date] = byWeek[e.week_date] || 0;
+    byWeek[e.week_date] += e.stars;
+  });
+  const weekKeys = Object.keys(byWeek).sort();
+  if (weekKeys.length === 0) {
+    wrap.innerHTML = `<div class="empty" style="box-shadow:none;">لا توجد تقييمات سابقة لهذا الفصل بعد</div>`;
+    return;
+  }
+  let html = `<div style="display:flex;flex-direction:column;gap:8px;margin-top:8px;">`;
+  let prev = null;
+  weekKeys.forEach((w) => {
+    const total = byWeek[w];
+    const pct = maxTotal ? Math.round((total / maxTotal) * 100) : 0;
+    let trendMark = `<span class="trend-cell trend-flat">–</span>`;
+    if (prev !== null) {
+      if (total > prev) trendMark = `<span class="trend-cell trend-up">▲ تحسّن</span>`;
+      else if (total < prev) trendMark = `<span class="trend-cell trend-down">▼ تراجع</span>`;
+      else trendMark = `<span class="trend-cell trend-flat">= ثابت</span>`;
+    }
+    html += `
+      <div>
+        <div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:3px;">
+          <span>${formatArabicDate(w)}</span>
+          <span>${total} / ${maxTotal} ${trendMark}</span>
+        </div>
+        <div style="background:var(--primary-tint);border-radius:6px;height:10px;overflow:hidden;">
+          <div style="background:var(--primary);height:100%;width:${pct}%;"></div>
+        </div>
+      </div>`;
+    prev = total;
+  });
+  html += `</div>`;
+  wrap.innerHTML = html;
+}
+
+// ============================================================
+// إدارة الفصول
+// ============================================================
+async function onAddClass() {
+  const name = document.getElementById("newClassName").value.trim();
+  const grade = document.getElementById("newClassGrade").value.trim();
+  if (!name) { toast("الرجاء إدخال اسم الفصل"); return; }
+  try {
+    await addClass(name, grade, classes.length + 1);
+    document.getElementById("newClassName").value = "";
+    document.getElementById("newClassGrade").value = "";
+    await refreshCore();
+    renderClassesTab();
+    renderClassSelectForHistory();
+    toast("تمت إضافة الفصل");
+  } catch (e) {
+    toast("تعذّر الإضافة: " + (e.message || e));
+  }
+}
+
+function renderClassesTab() {
+  const list = document.getElementById("classList");
+  const q = (document.getElementById("classSearch").value || "").trim();
+  const filtered = classes.filter((c) => c.name.includes(q));
+  document.getElementById("classCount").textContent = classes.length;
+  list.innerHTML = "";
+  filtered.forEach((c) => {
+    const row = document.createElement("div");
+    row.className = "list-row";
+    row.innerHTML = `
+      <span>${c.name} <small style="color:var(--ink-soft);">${c.grade || ""}</small> ${c.active ? "" : '<small style="color:var(--rose);">(معطّل)</small>'}</span>
+      <span class="actions">
+        <button class="icon-btn" title="تعديل الاسم">✏️</button>
+        <button class="icon-btn del" title="حذف">🗑️</button>
+      </span>
+    `;
+    row.querySelector(".icon-btn").addEventListener("click", async () => {
+      const newName = prompt("اسم الفصل الجديد:", c.name);
+      if (newName && newName.trim()) {
+        await updateClass(c.id, { name: newName.trim() });
+        await refreshCore();
+        renderClassesTab();
+        renderClassSelectForHistory();
+        toast("تم التعديل");
+      }
+    });
+    row.querySelector(".icon-btn.del").addEventListener("click", () => {
+      confirmAction("حذف الفصل", `سيتم حذف "${c.name}" وكل تقييماته نهائيًا. هل أنتِ متأكدة؟`, async () => {
+        await deleteClass(c.id);
+        await refreshCore();
+        renderClassesTab();
+        renderClassSelectForHistory();
+        toast("تم الحذف");
+      });
+    });
+    list.appendChild(row);
+  });
+}
+
+// ============================================================
+// إدارة المؤشرات
+// ============================================================
+async function onAddCriteria() {
+  const name = document.getElementById("newCritName").value.trim();
+  if (!name) { toast("الرجاء إدخال اسم المؤشر"); return; }
+  try {
+    await addCriteria(name, criteria.length + 1);
+    document.getElementById("newCritName").value = "";
+    await refreshCore();
+    renderCriteriaTab();
+    toast("تمت إضافة المؤشر");
+  } catch (e) {
+    toast("تعذّر الإضافة: " + (e.message || e));
+  }
+}
+
+function renderCriteriaTab() {
+  const list = document.getElementById("critList");
+  list.innerHTML = "";
+  criteria.forEach((c) => {
+    const row = document.createElement("div");
+    row.className = "list-row";
+    row.innerHTML = `
+      <span>${c.name} ${c.active ? "" : '<small style="color:var(--rose);">(معطّل)</small>'}</span>
+      <span class="actions">
+        <button class="icon-btn" title="تعديل">✏️</button>
+        <button class="icon-btn del" title="حذف">🗑️</button>
+      </span>
+    `;
+    row.querySelector(".icon-btn").addEventListener("click", async () => {
+      const newName = prompt("اسم المؤشر الجديد:", c.name);
+      if (newName && newName.trim()) {
+        await updateCriteria(c.id, { name: newName.trim() });
+        await refreshCore();
+        renderCriteriaTab();
+        toast("تم التعديل");
+      }
+    });
+    row.querySelector(".icon-btn.del").addEventListener("click", () => {
+      confirmAction("حذف المؤشر", `سيتم حذف مؤشر "${c.name}" وكل تقييماته من جميع الفصول. هل أنتِ متأكدة؟`, async () => {
+        await deleteCriteria(c.id);
+        await refreshCore();
+        renderCriteriaTab();
+        toast("تم الحذف");
+      });
+    });
+    list.appendChild(row);
+  });
+}
+
+// ============================================================
+// التقارير
+// ============================================================
+async function renderReport(weekDate) {
+  const area = document.getElementById("reportArea");
+  const activeClasses = classes.filter((c) => c.active);
+  const activeCriteria = criteria.filter((c) => c.active);
+  const evaluations = await fetchEvaluationsForWeek(weekDate);
+  const standings = computeStandings(activeClasses, activeCriteria, evaluations);
+  const anyData = evaluations.length > 0;
+
+  const schoolAvgPct = anyData ? Math.round(standings.reduce((s, r) => s + r.percentage, 0) / standings.length) : 0;
+  const top = standings[0];
+  const bottom = standings[standings.length - 1];
+
+  const critAverages = activeCriteria.map((c) => {
+    const vals = evaluations.filter((e) => e.criteria_id === c.id).map((e) => e.stars);
+    const avg = vals.length ? (vals.reduce((a, b) => a + b, 0) / vals.length).toFixed(1) : "—";
+    return { name: c.name, avg };
+  });
+
+  area.innerHTML = `
+    <div style="text-align:center;margin-bottom:18px;">
+      <div style="font-family:'Cairo';font-weight:800;font-size:19px;color:var(--primary);">تقرير مؤشر تميز الفصول</div>
+      <div style="color:var(--ink-soft);font-size:13px;">المتوسطة الثانية بالخبر — تقييم ${formatArabicDate(weekDate)}</div>
+    </div>
+    <div class="stat-row">
+      <div class="stat-card"><div class="label">متوسط المدرسة</div><div class="value">${anyData ? schoolAvgPct + "%" : "—"}</div></div>
+      <div class="stat-card"><div class="label">أعلى فصل</div><div class="value" style="font-size:16px;">${top ? top.class.name : "—"}</div></div>
+      <div class="stat-card"><div class="label">أقل فصل</div><div class="value" style="font-size:16px;">${bottom ? bottom.class.name : "—"}</div></div>
+    </div>
+    <div class="section-title" style="margin-top:10px;">ترتيب الفصول</div>
+    <table style="margin-bottom:20px;">
+      <thead><tr><th>الترتيب</th><th>الفصل</th><th>المجموع</th><th>النسبة</th><th>المستوى</th></tr></thead>
+      <tbody>
+        ${standings.map((r) => `<tr><td>#${r.rank}</td><td class="name-cell">${r.class.name}</td><td>${r.total}/${r.maxPerClass}</td><td>${r.percentage}%</td><td>${r.answered > 0 ? r.level.label : "—"}</td></tr>`).join("")}
+      </tbody>
+    </table>
+    <div class="section-title">متوسط كل مؤشر (من 5)</div>
+    <table>
+      <thead><tr>${critAverages.map((c) => `<th>${c.name}</th>`).join("")}</tr></thead>
+      <tbody><tr>${critAverages.map((c) => `<td>${c.avg}</td>`).join("")}</tr></tbody>
+    </table>
+    <div style="text-align:center;color:var(--ink-soft);font-size:11.5px;margin-top:24px;">
+      © 2026 فوزية عسيري — المساعدة الإدارية، المتوسطة الثانية بالخبر — جميع الحقوق محفوظة
+    </div>
+  `;
+}
+</script>
+</body>
+</html>

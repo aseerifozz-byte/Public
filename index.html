@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>مؤشر تميز الفصول</title>
+<link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <div class="brand-mark">⭐</div>
+      <div class="brand-text">
+        <div class="t1">مؤشر تميز الفصول</div>
+        <div class="t2">المتوسطة الثانية بالخبر</div>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <a href="admin.html">لوحة التحكم</a>
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+
+  <div class="hero">
+    <h1 id="weekTitle">تقييم الأسبوع</h1>
+    <p>عرض مباشر لأداء جميع الفصول — يحدَّث تلقائيًا مع كل تقييم أسبوعي</p>
+  </div>
+
+  <div class="controls no-print">
+    <label for="weekSelect">اختاري الأسبوع:</label>
+    <select id="weekSelect"></select>
+  </div>
+
+  <div id="topBannerWrap"></div>
+
+  <div class="stat-row" id="statRow"></div>
+
+  <div id="gridWrap">
+    <div class="grid" id="classGrid"></div>
+  </div>
+
+  <div style="text-align:center;color:var(--ink-soft);font-size:12px;margin-top:40px;">
+    © 2026 فوزية عسيري — المساعدة الإدارية، المتوسطة الثانية بالخبر — جميع الحقوق محفوظة
+  </div>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script type="module">
+import {
+  fetchClasses, fetchCriteria, fetchWeeks, fetchEvaluationsForWeek,
+  computeStandings, starIconsHTML, formatArabicDate, currentThursday
+} from "./assets/app.js";
+
+let classes = [], criteria = [], weeks = [];
+
+async function boot() {
+  try {
+    [classes, criteria, weeks] = await Promise.all([fetchClasses(), fetchCriteria(), fetchWeeks()]);
+  } catch (e) {
+    document.getElementById("classGrid").innerHTML =
+      `<div class="empty">تعذّر الاتصال بقاعدة البيانات. تأكدي من الاتصال بالإنترنت.<br><small>${e.message || e}</small></div>`;
+    return;
+  }
+
+  const select = document.getElementById("weekSelect");
+  if (weeks.length === 0) {
+    const t = currentThursday();
+    weeks = [t];
+  }
+  weeks.forEach((w) => {
+    const opt = document.createElement("option");
+    opt.value = w;
+    opt.textContent = formatArabicDate(w);
+    select.appendChild(opt);
+  });
+  select.value = weeks[0];
+  select.addEventListener("change", () => render(select.value));
+
+  render(select.value);
+}
+
+async function render(weekDate) {
+  document.getElementById("weekTitle").textContent = `تقييم يوم ${formatArabicDate(weekDate)}`;
+  const grid = document.getElementById("classGrid");
+  grid.innerHTML = `<div class="empty">جاري التحميل...</div>`;
+
+  const evaluations = await fetchEvaluationsForWeek(weekDate);
+
+  if (classes.length === 0) {
+    grid.innerHTML = `<div class="empty">لا توجد فصول مضافة بعد.</div>`;
+    document.getElementById("topBannerWrap").innerHTML = "";
+    document.getElementById("statRow").innerHTML = "";
+    return;
+  }
+
+  const standings = computeStandings(classes, criteria, evaluations);
+  const anyData = evaluations.length > 0;
+
+  // شريط الإحصائيات
+  const schoolAvgPct = anyData
+    ? Math.round(standings.reduce((s, r) => s + r.percentage, 0) / standings.length)
+    : 0;
+  const excellentCount = standings.filter((r) => r.level.label === "متميز").length;
+  document.getElementById("statRow").innerHTML = `
+    <div class="stat-card"><div class="label">عدد الفصول</div><div class="value">${classes.length}</div></div>
+    <div class="stat-card"><div class="label">متوسط المدرسة</div><div class="value">${anyData ? schoolAvgPct + "%" : "—"}</div></div>
+    <div class="stat-card"><div class="label">عدد الفصول المتميزة</div><div class="value">${excellentCount}</div></div>
+    <div class="stat-card"><div class="label">عدد المؤشرات</div><div class="value">${criteria.length}</div></div>
+  `;
+
+  // بانر الفصل الأعلى
+  const topBanner = document.getElementById("topBannerWrap");
+  if (anyData) {
+    const top = standings[0];
+    topBanner.innerHTML = `
+      <div class="top-banner">
+        <div style="display:flex;align-items:center;gap:16px;">
+          <div class="medal">🏆</div>
+          <div>
+            <div class="tb-name">الفصل الأعلى تقييمًا: ${top.class.name}</div>
+            <div class="tb-sub">${top.total} نقطة من ${top.maxPerClass} — ${top.percentage}%</div>
+          </div>
+        </div>
+        <div class="tb-stars">${"★".repeat(Math.round(top.average))}${"☆".repeat(5 - Math.round(top.average))}</div>
+      </div>`;
+  } else {
+    topBanner.innerHTML = "";
+  }
+
+  // بطاقات الفصول
+  grid.innerHTML = "";
+  standings.forEach((r) => {
+    const rankCls = r.rank === 1 ? "rank-1" : r.rank === 2 ? "rank-2" : r.rank === 3 ? "rank-3" : "";
+    const badgeCls = r.rank === 1 ? "g1" : r.rank === 2 ? "g2" : r.rank === 3 ? "g3" : "";
+    const critRows = criteria.map((c) => {
+      const stars = r.byCriteria[c.id] || 0;
+      return `<div class="crit-row"><span>${c.name}</span>${starIconsHTML(stars)}</div>`;
+    }).join("");
+    const card = document.createElement("div");
+    card.className = `card ${rankCls}`;
+    card.innerHTML = `
+      <div class="card-head">
+        <div class="card-name">${r.class.name}</div>
+        <div class="rank-badge ${badgeCls}">الترتيب ${r.rank}</div>
+      </div>
+      ${critRows}
+      <div class="card-foot">
+        <div class="total-pill">${r.total} / ${r.maxPerClass}</div>
+        <div class="level-badge ${r.level.cls}">${r.answered > 0 ? r.level.label : "لم يُقيَّم"}</div>
+      </div>
+    `;
+    grid.appendChild(card);
+  });
+}
+
+boot();
+</script>
+</body>
+</html>
